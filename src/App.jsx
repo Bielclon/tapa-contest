@@ -1,49 +1,41 @@
-import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "./firebase";
-
-// Importa tus componentes
-import AdminPanel from "./AdminPanel"; 
+import { HashRouter, Route, Routes } from "react-router-dom";
+import AdminPanel from "./AdminPanel";
+import RegistroPlatos from "./RegistroPlatos";
+import ResultadosPantalla from "./ResultadosPantalla";
 import VotacionPantalla from "./VotacionPantalla";
-// Asegúrate de tener o crear estos dos también (aunque sea vacíos por ahora):
-// import RegistroPlatos from "./RegistroPlatos";
-// import ResultadosPantalla from "./ResultadosPantalla";
+import { PantallaCarga, PantallaError } from "./components/Estados";
+import Marco from "./components/Marco";
+import { FASES, useConcurso } from "./datos";
 
-// Componente para la vista de la familia (lo que tenías antes)
+// Lo que ve la familia: la pantalla cambia sola según la fase del concurso.
 function VistaFamilia() {
-  const [gameState, setGameState] = useState("LOADING");
+  const { cargando, error, fase, tapas, votos, ranking } = useConcurso();
 
-  useEffect(() => {
-    const unsubscribe = onSnapshot(doc(db, "config", "gameState"), (doc) => {
-        // Si no existe el documento, asumimos REGISTER
-       setGameState(doc.data()?.status || 'REGISTER');
-    });
-    return () => unsubscribe();
-  }, []);
+  if (error) return <PantallaError />;
+  if (cargando) return <PantallaCarga />;
 
-  if (gameState === 'LOADING') return <div className="p-10">Cargando...</div>;
-  
-  // Aquí pones tus componentes según el estado
-  // Nota: Si aún no tienes RegistroPlatos, usa un <div> provisional
-  if (gameState === 'REGISTER') return <div>Aquí irá el registro de platos...</div>; // <RegistroPlatos />
-  if (gameState === 'VOTING') return <VotacionPantalla />;
-  if (gameState === 'FINISHED') return <div>Aquí irá el ganador...</div>; // <ResultadosPantalla />
-  
-  return <div>Estado desconocido</div>;
+  return (
+    <Marco fase={fase}>
+      {fase === FASES.REGISTRO && <RegistroPlatos tapas={tapas} />}
+      {fase === FASES.VOTACION && <VotacionPantalla tapas={tapas} votos={votos} />}
+      {fase === FASES.FINAL && <ResultadosPantalla ranking={ranking} tapas={tapas} />}
+    </Marco>
+  );
 }
 
-// El componente principal con las rutas
+// Las rutas van con "#" para que funcionen en cualquier hosting sin configurar nada.
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
-        {/* Ruta normal para la familia: midominio.com */}
+        {/* Para la familia: midominio.com */}
         <Route path="/" element={<VistaFamilia />} />
-        
-        {/* Ruta secreta para ti: midominio.com/admin */}
+
+        {/* Para el organizador: midominio.com/#/admin */}
         <Route path="/admin" element={<AdminPanel />} />
+
+        <Route path="*" element={<VistaFamilia />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

@@ -1,3 +1,235 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/*
+  Estilo del concurso: colores cálidos de taberna, letra grande y muy legible,
+  botones grandes y mucho contraste para que todo el mundo lo vea bien.
+*/
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: "Fraunces Variable", Georgia, "Times New Roman", serif;
+
+  --color-crema: #fbf3e4;
+  --color-papel: #fffdf8;
+  --color-tinta: #2a1a12;
+  --color-tinta-suave: #5c4033;
+  --color-borde: #e4cfb2;
+  --color-tomate: #b3261e;
+  --color-tomate-oscuro: #8a1c15;
+  --color-tomate-claro: #fde4df;
+  --color-aceituna: #4a6b1c;
+  --color-aceituna-oscuro: #354e12;
+  --color-aceituna-claro: #e6efd3;
+  --color-azafran: #e8a317;
+  --color-azafran-claro: #fdf0cf;
+  --color-oro: #e0a91b;
+  --color-plata: #b4b8bf;
+  --color-bronce: #c9814a;
+}
+
+@layer base {
+  html {
+    /* Todo un poco más grande de lo normal: se lee mejor. */
+    font-size: 112.5%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-crema font-sans text-lg text-tinta antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo text-balance;
+    font-variation-settings: "SOFT" 100;
+  }
+
+  button:not(:disabled),
+  label:has(> input[type="file"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 4px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+
+  /* Los títulos reciben el foco al cambiar de paso (para lectores de pantalla), sin marco */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+}
+
+@layer components {
+  .tarjeta {
+    background-color: var(--color-papel);
+    border: 2px solid var(--color-borde);
+    border-radius: 1.5rem;
+    box-shadow: 0 6px 0 rgb(42 26 18 / 0.08);
+  }
+
+  /* Botones grandes, fáciles de acertar con el dedo */
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 4rem;
+    padding: 0.75rem 1rem;
+    border: 3px solid transparent;
+    border-radius: 1.25rem;
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background-color 0.12s ease;
+  }
+  .boton:active:not(:disabled) {
+    transform: translateY(3px);
+  }
+  .boton:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .boton:has(input:focus-visible) {
+    outline: 4px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+
+  .boton-principal {
+    background-color: var(--color-tomate);
+    color: white;
+    box-shadow: 0 5px 0 var(--color-tomate-oscuro);
+  }
+  .boton-principal:hover:not(:disabled) {
+    background-color: #9f2019;
+  }
+  .boton-principal:active:not(:disabled) {
+    box-shadow: 0 2px 0 var(--color-tomate-oscuro);
+  }
+
+  .boton-exito {
+    background-color: var(--color-aceituna);
+    color: white;
+    box-shadow: 0 5px 0 var(--color-aceituna-oscuro);
+  }
+  .boton-exito:hover:not(:disabled) {
+    background-color: #405e17;
+  }
+  .boton-exito:active:not(:disabled) {
+    box-shadow: 0 2px 0 var(--color-aceituna-oscuro);
+  }
+
+  .boton-secundario {
+    background-color: var(--color-papel);
+    border-color: var(--color-tinta);
+    color: var(--color-tinta);
+    box-shadow: 0 5px 0 rgb(42 26 18 / 0.25);
+  }
+  .boton-secundario:hover:not(:disabled) {
+    background-color: var(--color-azafran-claro);
+  }
+  .boton-secundario:active:not(:disabled) {
+    box-shadow: 0 2px 0 rgb(42 26 18 / 0.25);
+  }
+
+  .boton-peligro {
+    background-color: var(--color-papel);
+    border-color: var(--color-tomate);
+    color: var(--color-tomate-oscuro);
+  }
+  .boton-peligro:hover:not(:disabled) {
+    background-color: var(--color-tomate-claro);
+  }
+
+  .campo {
+    width: 100%;
+    min-height: 4rem;
+    padding: 0.75rem 1rem;
+    border: 3px solid var(--color-tinta-suave);
+    border-radius: 1rem;
+    background-color: white;
+    font-size: 1.4rem;
+  }
+  .campo::placeholder {
+    color: #7a6252;
+  }
+  .campo[aria-invalid="true"] {
+    border-color: var(--color-tomate);
+  }
+
+  /* Mantel de cuadros rojos y blancos */
+  .mantel {
+    background-color: var(--color-papel);
+    background-image:
+      linear-gradient(90deg, rgb(179 38 30 / 0.55) 50%, transparent 50%),
+      linear-gradient(rgb(179 38 30 / 0.55) 50%, transparent 50%);
+    background-size: 2rem 2rem;
+  }
+}
+
+/* Animaciones suaves (se quitan solas si el móvil tiene activado "reducir movimiento") */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sello {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(-25deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.9) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes balanceo {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+.aparecer {
+  animation: aparecer 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sello {
+  animation: sello 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.balanceo {
+  animation: balanceo 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
